@@ -41,3 +41,39 @@ class TestSaveTournament(unittest.TestCase):
             }
 
             self.assertEqual(loaded_data, expected_data)
+
+    def test_save_tournament_creates_missing_directories(self):
+        with TemporaryDirectory() as temp_dir:
+
+            teams = {
+            "TM001": {"id": "TM001", "name": "Red Comets"},
+            "TM002": {"id": "TM002", "name": "Blue Hawks"}
+            }
+
+            fixtures = {
+                "M001": {
+                "id": "M001",
+                "home_id": "TM001",
+                "away_id": "TM002",
+                "status": "played",
+                "home_score": 3,
+                "away_score": 1
+            }
+            }
+
+            filepath = Path(temp_dir) / "data" / "backups" / "tournament.json"
+            save_tournament(teams, fixtures, filepath)
+
+            self.assertTrue(filepath.exists())
+
+            with open(filepath, "r", encoding="utf-8") as file:
+                loaded_data = json.load(file)
+
+            expected_data = {
+                "teams": teams,
+                "fixtures": fixtures
+            }
+
+            self.assertEqual(loaded_data, expected_data)
+
+        
