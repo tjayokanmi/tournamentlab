@@ -5,6 +5,8 @@ from pathlib import Path
 def save_tournament(teams, fixtures, filepath):
 
     filepath = Path(filepath)
+    filepath.parent.mkdir(parents=True, exist_ok=True)
+
 
     tournament_data = {
         "teams": teams,
