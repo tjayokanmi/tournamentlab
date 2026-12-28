@@ -15,3 +15,6 @@ def save_tournament(teams, fixtures, filepath):
 
     with open(filepath, "w", encoding="utf-8") as file:
         json.dump(tournament_data, file, indent=4)
+
+def load_tournament():
+    
