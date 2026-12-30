@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from copy import deepcopy
 
 
-from tournament.storage import save_tournament, load_tournament, validate_tournament, validate_teams
+from tournament.storage import save_tournament, load_tournament, validate_tournament, validate_teams, validate_fixtures
 
 
 class TestSaveTournament(unittest.TestCase):
