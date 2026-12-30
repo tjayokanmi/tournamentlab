@@ -243,3 +243,12 @@ class TestValidateTournament(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             validate_tournament(data)
+
+class TestValidateTeams(unittest.TestCase):
+    def setUp(self):
+        self.teams = {
+            "TM001": {"id": "TM001", "name": "Red Comets"},
+            "TM002": {"id": "TM002", "name": "Blue Hawks"},
+            "TM003": {"id": "TM003", "name": "Golden Eagles"},
+            "TM004": {"id": "TM004", "name": "Black Panthers"}
+        }
