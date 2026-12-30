@@ -5,8 +5,35 @@ from tempfile import TemporaryDirectory
 from copy import deepcopy
 
 
-from tournament.storage import save_tournament, load_tournament, validate_tournament, validate_teams, validate_fixtures
+from tournament.storage import save_tournament, load_tournament, validate_tournament, validate_teams, validate_fixtures, validate_fixture_schedule
 
+
+
+def make_fixture_schedule():
+    matchups = [
+        ("TM001", "TM002"),
+        ("TM001", "TM003"),
+        ("TM001", "TM004"),
+        ("TM002", "TM003"),
+        ("TM002", "TM004"),
+        ("TM003", "TM004")
+    ]
+
+    fixtures = {}
+
+    for number, (home_id, away_id) in enumerate(matchups, start=1):
+        fixture_id = f"M{number:03d}"
+
+        fixtures[fixture_id] = {
+            "id": fixture_id,
+            "home_id": home_id,
+            "away_id": away_id,
+            "status": "pending",
+            "home_score": None,
+            "away_score": None
+        }
+
+    return fixtures
 
 class TestSaveTournament(unittest.TestCase):
 
@@ -88,16 +115,7 @@ class TestLoadTournament(unittest.TestCase):
             "TM004": {"id": "TM004", "name": "Black Panthers"}
         }
 
-        self.fixtures = {
-            "M001": {
-                "id": "M001",
-                "home_id": "TM001",
-                "away_id": "TM002",
-                "status": "played",
-                "home_score": 3,
-                "away_score": 1
-            }
-        }
+        self.fixtures = make_fixture_schedule()
 
     def test_load_tournament(self):
         with TemporaryDirectory() as temp_dir:
@@ -152,24 +170,7 @@ class TestValidateTournament(unittest.TestCase):
             "TM004": {"id": "TM004", "name": "Black Panthers"}
         }
 
-        self.fixtures = {
-            "M001": {
-                "id": "M001",
-                "home_id": "TM001",
-                "away_id": "TM002",
-                "status": "played",
-                "home_score": 3,
-                "away_score": 1
-            },
-            "M002": {
-                "id": "M002",
-                "home_id": "TM003",
-                "away_id": "TM004",
-                "status": "played",
-                "home_score": 2,
-                "away_score": 0
-            }
-        }
+        self.fixtures = make_fixture_schedule()
 
         self.tournament_data = {
             "teams": self.teams,
@@ -261,6 +262,29 @@ class TestValidateTournament(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             validate_tournament(data)
+
+    def test_empty_fixture_schedule_is_valid(self):
+        data = deepcopy(self.tournament_data)
+        data["fixtures"] = {}
+
+        self.assertEqual(validate_tournament(data), data)
+
+
+    def test_incomplete_fixture_schedule_rejected(self):
+        data = deepcopy(self.tournament_data)
+
+        data["fixtures"] = dict(list(self.fixtures.items())[:2])
+
+        with self.assertRaises(ValueError):
+            validate_tournament(data)
+
+
+    def test_complete_fixture_schedule_is_valid(self):
+        data = deepcopy(self.tournament_data)
+
+        data["fixtures"] = make_fixture_schedule()
+
+        self.assertEqual(validate_tournament(data), data)
 
 class TestValidateTeams(unittest.TestCase):
 

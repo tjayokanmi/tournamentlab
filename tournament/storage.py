@@ -1,33 +1,31 @@
-import json 
-from pathlib import Path
+
+import json
 import re
+from pathlib import Path
 
 
 def save_tournament(teams, fixtures, filepath):
-
     filepath = Path(filepath)
     filepath.parent.mkdir(parents=True, exist_ok=True)
-
 
     tournament_data = {
         "teams": teams,
         "fixtures": fixtures
     }
 
-    with open(filepath, "w", encoding="utf-8") as file:
+    with filepath.open("w", encoding="utf-8") as file:
         json.dump(tournament_data, file, indent=4)
+
 
 def load_tournament(filepath):
     filepath = Path(filepath)
 
     with filepath.open("r", encoding="utf-8") as file:
         tournament_data = json.load(file)
-    
+
     validate_tournament(tournament_data)
 
-
     return tournament_data
-
 
 
 def validate_tournament(data):
@@ -35,11 +33,12 @@ def validate_tournament(data):
         raise ValueError("Tournament data must be a dictionary")
 
     if set(data.keys()) != {"teams", "fixtures"}:
-        raise ValueError("Tournament data must contain exactly teams and fixtures")
+        raise ValueError(
+            "Tournament data must contain exactly teams and fixtures"
+        )
 
     teams = data["teams"]
     fixtures = data["fixtures"]
-
 
     if not isinstance(teams, dict):
         raise ValueError("Teams must be stored as a dictionary")
@@ -47,15 +46,16 @@ def validate_tournament(data):
     if not isinstance(fixtures, dict):
         raise ValueError("Fixtures must be stored as a dictionary")
 
-    
     if not 4 <= len(teams) <= 8:
         raise ValueError("Tournament must have between 4 and 8 teams")
 
     validate_teams(teams)
     validate_fixtures(fixtures, teams)
+    validate_fixture_schedule(fixtures, teams)
 
     return data
-    
+
+
 def validate_teams(teams):
     if not isinstance(teams, dict):
         raise ValueError("Teams must be stored as a dictionary")
@@ -67,12 +67,16 @@ def validate_teams(teams):
             raise ValueError("The team record must be a dictionary")
 
         if set(team.keys()) != {"id", "name"}:
-            raise ValueError("Every record must contain exactly id and name")
+            raise ValueError(
+                "Every record must contain exactly id and name"
+            )
 
         if team["id"] != team_id:
             raise ValueError("Record ID must match its dictionary key")
 
-        if not isinstance(team_id, str) or not re.fullmatch(r"TM\d{3}", team_id):
+        if not isinstance(team_id, str) or not re.fullmatch(
+            r"TM\d{3}", team_id
+        ):
             raise ValueError("Team ID must follow the TM001 format")
 
         name = team["name"]
@@ -81,7 +85,9 @@ def validate_teams(teams):
             raise ValueError("Team name must be a string")
 
         if not 2 <= len(name.strip()) <= 30:
-            raise ValueError("Team name must be between 2 and 30 characters")
+            raise ValueError(
+                "Team name must be between 2 and 30 characters"
+            )
 
         normalized_name = name.strip().casefold()
 
@@ -112,17 +118,16 @@ def validate_fixtures(fixtures, teams):
     }
 
     for fixture_id, fixture in fixtures.items():
-
-        # 1. Validate the fixture record.
         if not isinstance(fixture, dict):
-            raise ValueError("Every fixture record must be a dictionary")
+            raise ValueError(
+                "Every fixture record must be a dictionary"
+            )
 
         if set(fixture.keys()) != required_fields:
             raise ValueError(
                 "Every fixture must contain exactly the six required fields"
             )
 
-        # 2. Validate fixture ID.
         if not isinstance(fixture_id, str) or not re.fullmatch(
             r"M\d{3}", fixture_id
         ):
@@ -133,9 +138,11 @@ def validate_fixtures(fixtures, teams):
                 "Fixture ID must match its dictionary key"
             )
 
-        # 3. Validate participating teams.
         home_id = fixture["home_id"]
         away_id = fixture["away_id"]
+
+        if not isinstance(home_id, str) or not isinstance(away_id, str):
+            raise ValueError("Team IDs must be strings")
 
         if home_id not in teams or away_id not in teams:
             raise ValueError("Fixture references an unknown team")
@@ -143,7 +150,6 @@ def validate_fixtures(fixtures, teams):
         if home_id == away_id:
             raise ValueError("A team cannot play against itself")
 
-        # 4. Reject duplicate matchups, regardless of home/away order.
         pair = frozenset((home_id, away_id))
 
         if pair in seen_pairs:
@@ -151,35 +157,36 @@ def validate_fixtures(fixtures, teams):
 
         seen_pairs.add(pair)
 
-        # 5. Validate fixture status.
         status = fixture["status"]
 
-        if status not in {"pending", "played", "cancelled"}:
+        if not isinstance(status, str) or status not in {
+            "pending", "played", "cancelled"
+        }:
             raise ValueError("Invalid fixture status")
 
         home_score = fixture["home_score"]
         away_score = fixture["away_score"]
 
-        # 6. Pending and cancelled fixtures must not have scores.
         if status in {"pending", "cancelled"}:
             if home_score is not None or away_score is not None:
                 raise ValueError(
                     "Pending and cancelled fixtures must have no scores"
                 )
 
-        # 7. Played fixtures must have valid scores.
         elif status == "played":
             for score in (home_score, away_score):
                 if type(score) is not int or score < 0:
                     raise ValueError(
                         "Played fixture scores must be nonnegative integers"
                     )
+
+
 def validate_fixture_schedule(fixtures, teams):
     """Ensure fixtures form a complete round-robin schedule."""
 
     expected_fixture_count = len(teams) * (len(teams) - 1) // 2
 
-    if len(fixtures) == 0:
+    if not fixtures:
         return
 
     if len(fixtures) != expected_fixture_count:
