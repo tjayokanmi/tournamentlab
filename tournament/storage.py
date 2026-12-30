@@ -12,7 +12,7 @@ def save_tournament(teams, fixtures, filepath):
         "teams": teams,
         "fixtures": fixtures
     }
-
+    validate_tournament(tournament_data)
     with filepath.open("w", encoding="utf-8") as file:
         json.dump(tournament_data, file, indent=4)
 
