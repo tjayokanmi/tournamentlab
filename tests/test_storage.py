@@ -246,6 +246,22 @@ class TestValidateTournament(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_tournament(data)
 
+    def test_invalid_team_record_rejected(self):
+        data = deepcopy(self.tournament_data)
+
+        data["teams"]["TM001"]["name"] = 123
+
+        with self.assertRaises(ValueError):
+            validate_tournament(data)
+
+    def test_invalid_fixture_record_rejected(self):
+        data = deepcopy(self.tournament_data)
+
+        data["fixtures"]["M001"]["status"] = "finished"
+
+        with self.assertRaises(ValueError):
+            validate_tournament(data)
+
 class TestValidateTeams(unittest.TestCase):
 
     def setUp(self):

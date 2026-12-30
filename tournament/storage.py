@@ -37,20 +37,25 @@ def validate_tournament(data):
     if set(data.keys()) != {"teams", "fixtures"}:
         raise ValueError("Tournament data must contain exactly teams and fixtures")
 
-    if not isinstance(data["teams"], dict):
+    teams = data["teams"]
+    fixtures = data["fixtures"]
+
+
+    if not isinstance(teams, dict):
         raise ValueError("Teams must be stored as a dictionary")
 
-    if not isinstance(data["fixtures"], dict):
+    if not isinstance(fixtures, dict):
         raise ValueError("Fixtures must be stored as a dictionary")
 
-    if not 4 <= len(data["teams"]) <= 8:
+    
+    if not 4 <= len(teams) <= 8:
         raise ValueError("Tournament must have between 4 and 8 teams")
+
+    validate_teams(teams)
+    validate_fixtures(fixtures, teams)
 
     return data
     
-import re
-
-
 def validate_teams(teams):
     if not isinstance(teams, dict):
         raise ValueError("Teams must be stored as a dictionary")
@@ -84,7 +89,7 @@ def validate_teams(teams):
             raise ValueError("Team names must be unique")
 
         seen_names.add(normalized_name)
-        
+
 
 def validate_fixtures(fixtures, teams):
     """Validate fixture records and their relationships with registered teams."""
@@ -169,4 +174,15 @@ def validate_fixtures(fixtures, teams):
                     raise ValueError(
                         "Played fixture scores must be nonnegative integers"
                     )
-    
+def validate_fixture_schedule(fixtures, teams):
+    """Ensure fixtures form a complete round-robin schedule."""
+
+    expected_fixture_count = len(teams) * (len(teams) - 1) // 2
+
+    if len(fixtures) == 0:
+        return
+
+    if len(fixtures) != expected_fixture_count:
+        raise ValueError(
+            "Fixture schedule must contain every possible matchup"
+        )
