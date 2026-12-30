@@ -25,3 +25,31 @@ def load_tournament(filepath):
     return tournament_data
 
 
+
+    # Data structure is valid
+
+
+def validate_tournament(data):
+    if not isinstance(data, dict):
+        raise ValueError("Tournament data must be a dictionary")
+
+    if set(data.keys()) != {"teams", "fixtures"}:
+        raise ValueError("Tournament data must contain exactly teams and fixtures")
+
+    if not isinstance(data["teams"], dict):
+        raise ValueError("Teams must be stored as a dictionary")
+
+    if not isinstance(data["fixtures"], dict):
+        raise ValueError("Fixtures must be stored as a dictionary")
+
+    if not 4 <= len(data["teams"]) <= 8:
+        raise ValueError("Tournament must have between 4 and 8 teams")
+
+    return data
+    
+
+def validate_teams(teams):
+    
+
+def validate_fixtures(fixtures, teams):
+    
