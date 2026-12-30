@@ -2,8 +2,10 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from copy import deepcopy
 
-from tournament.storage import save_tournament, load_tournament, validate_tournament
+
+from tournament.storage import save_tournament, load_tournament, validate_tournament, validate_teams
 
 
 class TestSaveTournament(unittest.TestCase):
@@ -252,3 +254,33 @@ class TestValidateTeams(unittest.TestCase):
             "TM003": {"id": "TM003", "name": "Golden Eagles"},
             "TM004": {"id": "TM004", "name": "Black Panthers"}
         }
+    def test_valid_teams(self):
+        result = validate_teams(self.teams)
+        self.assertIsNone(result)
+
+    def test_teams_is_not_dictionary(self):
+        teams = ()
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_team_record_is_not_dictionary(self):
+        teams = self.teams.copy()
+        teams["TM001"] = "Red Comets"
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+
+    def test_team_record_missing_field(self):
+        teams = deepcopy(self.teams)
+        del teams["TM004"]["name"]
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_team_record_has_unexpected_field(self):
+        teams = self.teams.copy()
+        teams["TM001"] = {"id": "TM001", "name": "Red Comets", "win": 8}
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
