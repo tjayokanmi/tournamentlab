@@ -247,6 +247,7 @@ class TestValidateTournament(unittest.TestCase):
             validate_tournament(data)
 
 class TestValidateTeams(unittest.TestCase):
+
     def setUp(self):
         self.teams = {
             "TM001": {"id": "TM001", "name": "Red Comets"},
@@ -254,12 +255,14 @@ class TestValidateTeams(unittest.TestCase):
             "TM003": {"id": "TM003", "name": "Golden Eagles"},
             "TM004": {"id": "TM004", "name": "Black Panthers"}
         }
+
     def test_valid_teams(self):
         result = validate_teams(self.teams)
         self.assertIsNone(result)
 
     def test_teams_is_not_dictionary(self):
         teams = ()
+
         with self.assertRaises(ValueError):
             validate_teams(teams)
 
@@ -270,7 +273,6 @@ class TestValidateTeams(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_teams(teams)
 
-
     def test_team_record_missing_field(self):
         teams = deepcopy(self.teams)
         del teams["TM004"]["name"]
@@ -279,8 +281,8 @@ class TestValidateTeams(unittest.TestCase):
             validate_teams(teams)
 
     def test_team_record_has_unexpected_field(self):
-        teams = self.teams.copy()
-        teams["TM001"] = {"id": "TM001", "name": "Red Comets", "win": 8}
+        teams = deepcopy(self.teams)
+        teams["TM001"]["win"] = 8
 
         with self.assertRaises(ValueError):
             validate_teams(teams)
