@@ -47,9 +47,42 @@ def validate_tournament(data):
 
     return data
     
+import re
+
 
 def validate_teams(teams):
-    
+    if not isinstance(teams, dict):
+        raise ValueError("Teams must be stored as a dictionary")
 
-def validate_fixtures(fixtures, teams):
+    seen_names = set()
+
+    for team_id, team in teams.items():
+        if not isinstance(team, dict):
+            raise ValueError("The team record must be a dictionary")
+
+        if set(team.keys()) != {"id", "name"}:
+            raise ValueError("Every record must contain exactly id and name")
+
+        if team["id"] != team_id:
+            raise ValueError("Record ID must match its dictionary key")
+
+        if not isinstance(team_id, str) or not re.fullmatch(r"TM\d{3}", team_id):
+            raise ValueError("Team ID must follow the TM001 format")
+
+        name = team["name"]
+
+        if not isinstance(name, str):
+            raise ValueError("Team name must be a string")
+
+        if not 2 <= len(name.strip()) <= 30:
+            raise ValueError("Team name must be between 2 and 30 characters")
+
+        normalized_name = name.strip().casefold()
+
+        if normalized_name in seen_names:
+            raise ValueError("Team names must be unique")
+
+        seen_names.add(normalized_name)
+        
+# def validate_fixtures(fixtures, teams):
     
