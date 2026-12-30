@@ -1,5 +1,6 @@
 import json 
 from pathlib import Path
+import re
 
 
 def save_tournament(teams, fixtures, filepath):
@@ -84,5 +85,88 @@ def validate_teams(teams):
 
         seen_names.add(normalized_name)
         
-# def validate_fixtures(fixtures, teams):
+
+def validate_fixtures(fixtures, teams):
+    """Validate fixture records and their relationships with registered teams."""
+
+    if not isinstance(fixtures, dict):
+        raise ValueError("Fixtures must be stored as a dictionary")
+
+    if not isinstance(teams, dict):
+        raise ValueError("Teams must be stored as a dictionary")
+
+    seen_pairs = set()
+
+    required_fields = {
+        "id",
+        "home_id",
+        "away_id",
+        "status",
+        "home_score",
+        "away_score"
+    }
+
+    for fixture_id, fixture in fixtures.items():
+
+        # 1. Validate the fixture record.
+        if not isinstance(fixture, dict):
+            raise ValueError("Every fixture record must be a dictionary")
+
+        if set(fixture.keys()) != required_fields:
+            raise ValueError(
+                "Every fixture must contain exactly the six required fields"
+            )
+
+        # 2. Validate fixture ID.
+        if not isinstance(fixture_id, str) or not re.fullmatch(
+            r"M\d{3}", fixture_id
+        ):
+            raise ValueError("Fixture ID must follow the M001 format")
+
+        if fixture["id"] != fixture_id:
+            raise ValueError(
+                "Fixture ID must match its dictionary key"
+            )
+
+        # 3. Validate participating teams.
+        home_id = fixture["home_id"]
+        away_id = fixture["away_id"]
+
+        if home_id not in teams or away_id not in teams:
+            raise ValueError("Fixture references an unknown team")
+
+        if home_id == away_id:
+            raise ValueError("A team cannot play against itself")
+
+        # 4. Reject duplicate matchups, regardless of home/away order.
+        pair = frozenset((home_id, away_id))
+
+        if pair in seen_pairs:
+            raise ValueError("Duplicate fixture matchup detected")
+
+        seen_pairs.add(pair)
+
+        # 5. Validate fixture status.
+        status = fixture["status"]
+
+        if status not in {"pending", "played", "cancelled"}:
+            raise ValueError("Invalid fixture status")
+
+        home_score = fixture["home_score"]
+        away_score = fixture["away_score"]
+
+        # 6. Pending and cancelled fixtures must not have scores.
+        if status in {"pending", "cancelled"}:
+            if home_score is not None or away_score is not None:
+                raise ValueError(
+                    "Pending and cancelled fixtures must have no scores"
+                )
+
+        # 7. Played fixtures must have valid scores.
+        elif status == "played":
+            for score in (home_score, away_score):
+                if type(score) is not int or score < 0:
+                    raise ValueError(
+                        "Played fixture scores must be nonnegative integers"
+                    )
     
