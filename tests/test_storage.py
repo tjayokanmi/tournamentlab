@@ -340,3 +340,188 @@ class TestValidateTeams(unittest.TestCase):
         validate_teams(self.teams)
 
         self.assertEqual(self.teams, original_teams)
+
+
+class TestValidateFixtures(unittest.TestCase):
+
+    def setUp(self):
+        self.teams = {
+            "TM001": {"id": "TM001", "name": "Red Comets"},
+            "TM002": {"id": "TM002", "name": "Blue Hawks"},
+            "TM003": {"id": "TM003", "name": "Golden Eagles"},
+            "TM004": {"id": "TM004", "name": "Black Panthers"}
+        }
+
+        self.fixtures = {
+            "M001": {
+                "id": "M001",
+                "home_id": "TM001",
+                "away_id": "TM002",
+                "status": "played",
+                "home_score": 3,
+                "away_score": 1
+            },
+            "M002": {
+                "id": "M002",
+                "home_id": "TM003",
+                "away_id": "TM004",
+                "status": "pending",
+                "home_score": None,
+                "away_score": None
+            }
+        }
+
+    # 1. Valid data
+
+    def test_valid_fixtures(self):
+        result = validate_fixtures(self.fixtures, self.teams)
+        self.assertIsNone(result)
+
+    # 2. Container validation
+
+    def test_fixtures_is_not_dictionary(self):
+        with self.assertRaises(ValueError):
+            validate_fixtures([], self.teams)
+
+    def test_teams_is_not_dictionary(self):
+        with self.assertRaises(ValueError):
+            validate_fixtures(self.fixtures, [])
+
+    # 3. Fixture record structure
+
+    def test_fixture_record_is_not_dictionary(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"] = "Invalid fixture"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_fixture_missing_field(self):
+        fixtures = deepcopy(self.fixtures)
+        del fixtures["M001"]["home_score"]
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_fixture_has_unexpected_field(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["venue"] = "Main Stadium"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 4. Fixture ID validation
+
+    def test_fixture_id_does_not_match_dictionary_key(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["id"] = "M003"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_invalid_fixture_id_format(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["MATCH001"] = fixtures.pop("M001")
+        fixtures["MATCH001"]["id"] = "MATCH001"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 5. Team reference validation
+
+    def test_home_team_does_not_exist(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["home_id"] = "TM999"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_away_team_does_not_exist(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["away_id"] = "TM999"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_team_cannot_play_itself(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["away_id"] = "TM001"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 6. Duplicate matchup validation
+
+    def test_duplicate_matchup_rejected(self):
+        fixtures = deepcopy(self.fixtures)
+
+        fixtures["M003"] = {
+            "id": "M003",
+            "home_id": "TM002",
+            "away_id": "TM001",
+            "status": "pending",
+            "home_score": None,
+            "away_score": None
+        }
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 7. Status validation
+
+    def test_invalid_fixture_status(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["status"] = "finished"
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 8. Pending and cancelled score validation
+
+    def test_pending_fixture_with_scores_rejected(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M002"]["home_score"] = 2
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_cancelled_fixture_with_scores_rejected(self):
+        fixtures = deepcopy(self.fixtures)
+
+        fixtures["M002"]["status"] = "cancelled"
+        fixtures["M002"]["home_score"] = 2
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 9. Played score validation
+
+    def test_played_fixture_with_negative_score(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["home_score"] = -1
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_played_fixture_with_float_score(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["home_score"] = 2.5
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    def test_played_fixture_with_boolean_score(self):
+        fixtures = deepcopy(self.fixtures)
+        fixtures["M001"]["home_score"] = True
+
+        with self.assertRaises(ValueError):
+            validate_fixtures(fixtures, self.teams)
+
+    # 10. Data integrity
+
+    def test_validation_does_not_modify_fixtures(self):
+        original_fixtures = deepcopy(self.fixtures)
+
+        validate_fixtures(self.fixtures, self.teams)
+
+        self.assertEqual(self.fixtures, original_fixtures)
