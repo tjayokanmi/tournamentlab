@@ -286,3 +286,57 @@ class TestValidateTeams(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             validate_teams(teams)
+
+    def test_team_id_does_not_match_dictionary_key(self):
+        teams = deepcopy(self.teams)
+        teams["TM001"]["id"] = "TM999"
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_invalid_team_id_format(self):
+        teams = deepcopy(self.teams)
+        teams["TM001"]["id"] = "TEAM001"
+        teams["TM001"]["id"] = teams["TM001"]["id"]
+
+        # Change both the dictionary key and record ID.
+        teams["TEAM001"] = teams.pop("TM001")
+        teams["TEAM001"]["id"] = "TEAM001"
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_team_name_is_not_string(self):
+        teams = deepcopy(self.teams)
+        teams["TM001"]["name"] = 123
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_team_name_too_short(self):
+        teams = deepcopy(self.teams)
+        teams["TM001"]["name"] = "A"
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_team_name_too_long(self):
+        teams = deepcopy(self.teams)
+        teams["TM001"]["name"] = "A" * 31
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_duplicate_team_names_case_insensitive(self):
+        teams = deepcopy(self.teams)
+        teams["TM002"]["name"] = "RED COMETS"
+
+        with self.assertRaises(ValueError):
+            validate_teams(teams)
+
+    def test_validation_does_not_modify_teams(self):
+        original_teams = deepcopy(self.teams)
+
+        validate_teams(self.teams)
+
+        self.assertEqual(self.teams, original_teams)
