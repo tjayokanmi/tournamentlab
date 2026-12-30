@@ -21,12 +21,12 @@ def load_tournament(filepath):
 
     with filepath.open("r", encoding="utf-8") as file:
         tournament_data = json.load(file)
+    
+    validate_tournament(tournament_data)
+
 
     return tournament_data
 
-
-
-    # Data structure is valid
 
 
 def validate_tournament(data):

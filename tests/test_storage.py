@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tournament.storage import save_tournament, load_tournament
+from tournament.storage import save_tournament, load_tournament, validate_tournament
 
 
 class TestSaveTournament(unittest.TestCase):
@@ -137,3 +137,5 @@ class TestLoadTournament(unittest.TestCase):
 
             self.assertEqual(loaded_data, expected_data)
         
+class TestValidateTournament(unittest.TestCase):
+    def test_valid_tournament_4teams(self):
