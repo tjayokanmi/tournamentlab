@@ -1,4 +1,5 @@
 from tournament.teams import register_team
+from tournament.fixtures import generate_fixtures
 
 def display_menu():
     """Display the main application menu."""
@@ -32,12 +33,15 @@ def run():
 
         if choice == "1":
             handle_register_team(teams, fixtures)
+        
+        elif choice == "2":
+            handle_generate_fixtures(teams, fixtures)
 
         elif choice == "9":
             print("\nThank you for using TournamentLab. Goodbye!")
             break
 
-        elif choice in {"2", "3", "4", "5", "6", "7", "8"}:
+        elif choice in {"3", "4", "5", "6", "7", "8"}:
             print(f"\nOption {choice} selected.")
             print("This feature has not been implemented yet.")
 
@@ -67,3 +71,22 @@ def handle_register_team(teams, fixtures):
     print("\nTeam registered successfully!")
     print(f"Team ID: {team['id']}")
     print(f"Team name: {team['name']}")
+
+def handle_generate_fixtures(teams, fixtures):
+    """Generate and store the tournament fixtures."""
+
+    if fixtures:
+        print("\nFixtures have already been generated.")
+        return
+
+    try:
+        generated_fixtures = generate_fixtures(teams)
+
+    except ValueError as error:
+        print(f"\nUnable to generate fixtures: {error}")
+        return
+
+    fixtures.update(generated_fixtures)
+
+    print("\nFixtures generated successfully!")
+    print(f"Total fixtures: {len(fixtures)}")
