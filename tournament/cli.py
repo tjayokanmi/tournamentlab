@@ -30,17 +30,6 @@ def run():
 
         choice = input("Select an option (1-9): ").strip()
 
-        if choice == "9":
-            print("\nThank you for using TournamentLab. Goodbye!")
-            break
-
-        elif choice in {"2", "3", "4", "5", "6", "7", "8"}:
-            print(f"\nOption {choice} selected.")
-            print("This feature has not been implemented yet.")
-
-        else:
-            print("\nInvalid selection. Please choose an option between 1 and 9.")
-
         if choice == "1":
             handle_register_team(teams, fixtures)
 
