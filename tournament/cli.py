@@ -34,7 +34,7 @@ def run():
             print("\nThank you for using TournamentLab. Goodbye!")
             break
 
-        elif choice in {"1", "2", "3", "4", "5", "6", "7", "8"}:
+        elif choice in {"2", "3", "4", "5", "6", "7", "8"}:
             print(f"\nOption {choice} selected.")
             print("This feature has not been implemented yet.")
 
