@@ -32,21 +32,24 @@ def run():
         choice = input("Select an option (1-9): ").strip()
 
         if choice == "1":
-            handle_register_team(teams, fixtures)
-        
-        elif choice == "2":
-            handle_generate_fixtures(teams, fixtures)
+    handle_register_team(teams, fixtures)
 
-        elif choice == "9":
-            print("\nThank you for using TournamentLab. Goodbye!")
-            break
+elif choice == "2":
+    handle_generate_fixtures(teams, fixtures)
 
-        elif choice in {"3", "4", "5", "6", "7", "8"}:
-            print(f"\nOption {choice} selected.")
-            print("This feature has not been implemented yet.")
+elif choice == "3":
+    handle_view_fixtures(teams, fixtures)
 
-        else:
-            print("\nInvalid selection. Please choose an option between 1 and 9.")
+elif choice == "9":
+    print("\nThank you for using TournamentLab. Goodbye!")
+    break
+
+elif choice in {"4", "5", "6", "7", "8"}:
+    print(f"\nOption {choice} selected.")
+    print("This feature has not been implemented yet.")
+
+else:
+    print("\nInvalid selection. Please choose an option between 1 and 9.")
         
 def handle_register_team(teams, fixtures):
     """Handle team registration through the CLI."""
@@ -89,4 +92,49 @@ def handle_generate_fixtures(teams, fixtures):
     fixtures.update(generated_fixtures)
 
     print("\nFixtures generated successfully!")
+    print(f"Total fixtures: {len(fixtures)}")
+
+def handle_view_fixtures(teams, fixtures):
+    """Display all tournament fixtures."""
+
+    if not fixtures:
+        print("\nNo fixtures have been generated yet.")
+        return
+
+    print("\n" + "=" * 75)
+    print("                         TOURNAMENT FIXTURES")
+    print("=" * 75)
+
+    print(
+        f"{'ID':<8}"
+        f"{'HOME TEAM':<22}"
+        f"{'AWAY TEAM':<22}"
+        f"{'SCORE':<12}"
+        f"{'STATUS':<12}"
+    )
+
+    print("-" * 75)
+
+    for fixture_id, fixture in fixtures.items():
+        home_team = teams[fixture["home_id"]]["name"]
+        away_team = teams[fixture["away_id"]]["name"]
+
+        if fixture["status"] == "played":
+            score = (
+                f"{fixture['home_score']}"
+                f" - "
+                f"{fixture['away_score']}"
+            )
+        else:
+            score = "-"
+
+        print(
+            f"{fixture_id:<8}"
+            f"{home_team:<22}"
+            f"{away_team:<22}"
+            f"{score:<12}"
+            f"{fixture['status'].upper():<12}"
+        )
+
+    print("=" * 75)
     print(f"Total fixtures: {len(fixtures)}")
