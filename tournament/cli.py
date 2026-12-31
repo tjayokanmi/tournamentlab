@@ -1,3 +1,5 @@
+from tournament.teams import register_team
+
 def display_menu():
     """Display the main application menu."""
 
@@ -38,3 +40,41 @@ def run():
 
         else:
             print("\nInvalid selection. Please choose an option between 1 and 9.")
+
+        if choice == "1":
+            handle_register_team(teams, fixtures)
+
+        elif choice == "9":
+            print("\nThank you for using TournamentLab. Goodbye!")
+            break
+
+        elif choice in {"2", "3", "4", "5", "6", "7", "8"}:
+            print(f"\nOption {choice} selected.")
+            print("This feature has not been implemented yet.")
+
+        else:
+            print("\nInvalid selection. Please choose an option between 1 and 9.")
+        
+def handle_register_team(teams, fixtures):
+    """Handle team registration through the CLI."""
+
+    if fixtures:
+        print("\nCannot register teams after fixtures have been generated.")
+        return
+
+    if len(teams) >= 8:
+        print("\nThe tournament already has the maximum of 8 teams.")
+        return
+
+    name = input("\nEnter team name: ").strip()
+
+    try:
+        team = register_team(name, teams)
+
+    except ValueError as error:
+        print(f"\nRegistration failed: {error}")
+        return
+
+    print("\nTeam registered successfully!")
+    print(f"Team ID: {team['id']}")
+    print(f"Team name: {team['name']}")
