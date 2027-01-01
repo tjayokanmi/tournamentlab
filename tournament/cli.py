@@ -1,9 +1,8 @@
+from pathlib import Path
+
 from tournament.teams import register_team
-from tournament.fixtures import generate_fixtures
 from tournament.fixtures import generate_fixtures, record_result
 from tournament.standings import calculate_standings
-from tournament.storage import save_tournament
-from pathlib import Path
 from tournament.storage import save_tournament, load_tournament
 
 def display_menu():
@@ -267,11 +266,7 @@ def handle_save_tournament(teams, fixtures):
         print("\nNo tournament data available to save.")
         return
 
-    filepath = (
-        Path(__file__).resolve().parent.parent
-        / "data"
-        / "tournament.json"
-    )
+    filepath = get_data_filepath()
 
     try:
         save_tournament(teams, fixtures, filepath)
@@ -286,11 +281,7 @@ def handle_save_tournament(teams, fixtures):
 def handle_load_tournament(teams, fixtures):
     """Load tournament data from the default JSON file."""
 
-    filepath = (
-        Path(__file__).resolve().parent.parent
-        / "data"
-        / "tournament.json"
-    )
+    filepath = get_data_filepath()
 
     if not filepath.exists():
         print("\nNo saved tournament found.")
@@ -321,3 +312,12 @@ def handle_load_tournament(teams, fixtures):
     print("\nTournament loaded successfully!")
     print(f"Teams loaded: {len(teams)}")
     print(f"Fixtures loaded: {len(fixtures)}")
+
+def get_data_filepath():
+    """Return the default tournament data file path."""
+
+    return (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "tournament.json"
+    )

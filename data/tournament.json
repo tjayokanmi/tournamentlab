@@ -17,5 +17,54 @@
             "name": "Black Panthers"
         }
     },
-    "fixtures": {}
+    "fixtures": {
+        "M001": {
+            "id": "M001",
+            "home_id": "TM001",
+            "away_id": "TM002",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        },
+        "M002": {
+            "id": "M002",
+            "home_id": "TM001",
+            "away_id": "TM003",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        },
+        "M003": {
+            "id": "M003",
+            "home_id": "TM001",
+            "away_id": "TM004",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        },
+        "M004": {
+            "id": "M004",
+            "home_id": "TM002",
+            "away_id": "TM003",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        },
+        "M005": {
+            "id": "M005",
+            "home_id": "TM002",
+            "away_id": "TM004",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        },
+        "M006": {
+            "id": "M006",
+            "home_id": "TM003",
+            "away_id": "TM004",
+            "status": "pending",
+            "home_score": null,
+            "away_score": null
+        }
+    }
 }

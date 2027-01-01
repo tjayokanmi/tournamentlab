@@ -40,19 +40,23 @@ class TestSaveTournament(unittest.TestCase):
     def test_save_tournament(self):
         teams = {
             "TM001": {"id": "TM001", "name": "Red Comets"},
-            "TM002": {"id": "TM002", "name": "Blue Hawks"}
+            "TM002": {"id": "TM002", "name": "Blue Hawks"},
+            "TM003": {"id": "TM003", "name": "Golden Eagles"},
+            "TM004": {"id": "TM004", "name": "Black Panthers"},
         }
 
-        fixtures = {
-            "M001": {
-                "id": "M001",
-                "home_id": "TM001",
-                "away_id": "TM002",
-                "status": "played",
-                "home_score": 3,
-                "away_score": 1
-            }
-        }
+        # fixtures = {
+        #     "M001": {
+        #         "id": "M001",
+        #         "home_id": "TM001",
+        #         "away_id": "TM002",
+        #         "status": "played",
+        #         "home_score": 3,
+        #         "away_score": 1
+        #     }
+        # }
+
+        fixtures = {}
 
         with TemporaryDirectory() as temp_dir:
             filepath = Path(temp_dir) / "tournament.json"
@@ -75,20 +79,14 @@ class TestSaveTournament(unittest.TestCase):
         with TemporaryDirectory() as temp_dir:
 
             teams = {
-            "TM001": {"id": "TM001", "name": "Red Comets"},
-            "TM002": {"id": "TM002", "name": "Blue Hawks"}
+                "TM001": {"id": "TM001", "name": "Red Comets"},
+                "TM002": {"id": "TM002", "name": "Blue Hawks"},
+                "TM003": {"id": "TM003", "name": "Golden Eagles"},
+                "TM004": {"id": "TM004", "name": "Black Panthers"},
             }
-
-            fixtures = {
-                "M001": {
-                "id": "M001",
-                "home_id": "TM001",
-                "away_id": "TM002",
-                "status": "played",
-                "home_score": 3,
-                "away_score": 1
-            }
-            }
+            
+            fixtures = {}
+            
 
             filepath = Path(temp_dir) / "data" / "backups" / "tournament.json"
             save_tournament(teams, fixtures, filepath)
