@@ -1,6 +1,7 @@
 from tournament.teams import register_team
 from tournament.fixtures import generate_fixtures
 from tournament.fixtures import generate_fixtures, record_result
+from tournament.standings import calculate_standings
 
 def display_menu():
     """Display the main application menu."""
@@ -43,6 +44,9 @@ def run():
 
         elif choice == "4":
             handle_record_result(fixtures)
+
+        elif choice == "5":
+            handle_view_standings(teams, fixtures)
 
         elif choice == "9":
             print("\nThank you for using TournamentLab. Goodbye!")
@@ -169,3 +173,47 @@ def handle_record_result(fixtures):
     print("\nMatch result recorded successfully!")
     print(f"Fixture: {fixture_id}")
     print(f"Score: {home_score} - {away_score}")
+
+def handle_view_standings(teams, fixtures):
+    """Calculate and display the tournament standings."""
+
+    if not teams:
+        print("\nNo teams have been registered yet.")
+        return
+
+    standings = calculate_standings(teams, fixtures)
+
+    print("\n" + "=" * 70)
+    print("                      LEAGUE STANDINGS")
+    print("=" * 70)
+
+    print(
+        f"{'POS':<5}"
+        f"{'TEAM':<20}"
+        f"{'MP':>4}"
+        f"{'W':>4}"
+        f"{'D':>4}"
+        f"{'L':>4}"
+        f"{'GF':>5}"
+        f"{'GA':>5}"
+        f"{'GD':>5}"
+        f"{'PTS':>5}"
+    )
+
+    print("-" * 70)
+
+    for position, team in enumerate(standings, start=1):
+        print(
+            f"{position:<5}"
+            f"{team['name']:<20}"
+            f"{team['MP']:>4}"
+            f"{team['W']:>4}"
+            f"{team['D']:>4}"
+            f"{team['L']:>4}"
+            f"{team['GF']:>5}"
+            f"{team['GA']:>5}"
+            f"{team['GD']:>5}"
+            f"{team['Pts']:>5}"
+        )
+
+    print("=" * 70)
