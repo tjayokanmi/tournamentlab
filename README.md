@@ -63,7 +63,7 @@ python3 --version
 ### Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/tjayokanmi/tournamentlab
 cd tournamentlab
 ```
 
