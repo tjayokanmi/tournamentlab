@@ -41,11 +41,14 @@ def run():
         elif choice == "3":
             handle_view_fixtures(teams, fixtures)
 
+        elif choice == "4":
+            handle_record_result(fixtures)
+
         elif choice == "9":
             print("\nThank you for using TournamentLab. Goodbye!")
             break
 
-        elif choice in {"4", "5", "6", "7", "8"}:
+        elif choice in {"5", "6", "7", "8"}:
             print(f"\nOption {choice} selected.")
             print("This feature has not been implemented yet.")
 
