@@ -4,6 +4,7 @@ from tournament.fixtures import generate_fixtures, record_result
 from tournament.standings import calculate_standings
 from tournament.storage import save_tournament
 from pathlib import Path
+from tournament.storage import save_tournament, load_tournament
 
 def display_menu():
     """Display the main application menu."""
@@ -50,13 +51,18 @@ def run():
         elif choice == "5":
             handle_view_standings(teams, fixtures)
 
+        elif choice == "6":
+            handle_view_champion(teams, fixtures)
+
+        elif choice == "7":
+            handle_save_tournament(teams, fixtures)
+
+        elif choice == "8":
+            handle_load_tournament(teams, fixtures)
+
         elif choice == "9":
             print("\nThank you for using TournamentLab. Goodbye!")
             break
-
-        elif choice in {"5", "6", "7", "8"}:
-            print(f"\nOption {choice} selected.")
-            print("This feature has not been implemented yet.")
 
         else:
             print("\nInvalid selection. Please choose an option between 1 and 9.")
@@ -276,3 +282,42 @@ def handle_save_tournament(teams, fixtures):
 
     print("\nTournament saved successfully!")
     print(f"File location: {filepath}")
+
+def handle_load_tournament(teams, fixtures):
+    """Load tournament data from the default JSON file."""
+
+    filepath = (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "tournament.json"
+    )
+
+    if not filepath.exists():
+        print("\nNo saved tournament found.")
+        return
+
+    if teams or fixtures:
+        confirmation = input(
+            "\nLoading will replace the current tournament. "
+            "Continue? (y/n): "
+        ).strip().lower()
+
+        if confirmation != "y":
+            print("\nLoading cancelled.")
+            return
+
+    try:
+        tournament_data = load_tournament(filepath)
+    except (ValueError, OSError) as error:
+        print(f"\nUnable to load tournament: {error}")
+        return
+
+    teams.clear()
+    teams.update(tournament_data["teams"])
+
+    fixtures.clear()
+    fixtures.update(tournament_data["fixtures"])
+
+    print("\nTournament loaded successfully!")
+    print(f"Teams loaded: {len(teams)}")
+    print(f"Fixtures loaded: {len(fixtures)}")
