@@ -2,6 +2,8 @@ from tournament.teams import register_team
 from tournament.fixtures import generate_fixtures
 from tournament.fixtures import generate_fixtures, record_result
 from tournament.standings import calculate_standings
+from tournament.storage import save_tournament
+from pathlib import Path
 
 def display_menu():
     """Display the main application menu."""
@@ -251,3 +253,26 @@ def handle_view_champion(teams, fixtures):
     print(f"Points: {champion['Pts']}")
     print(f"Goal Difference: {champion['GD']}")
     print("=" * 45)
+
+def handle_save_tournament(teams, fixtures):
+    """Save the current tournament to the default data directory."""
+
+    if not teams:
+        print("\nNo tournament data available to save.")
+        return
+
+    filepath = (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "tournament.json"
+    )
+
+    try:
+        save_tournament(teams, fixtures, filepath)
+
+    except (ValueError, OSError) as error:
+        print(f"\nUnable to save tournament: {error}")
+        return
+
+    print("\nTournament saved successfully!")
+    print(f"File location: {filepath}")
