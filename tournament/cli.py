@@ -217,3 +217,37 @@ def handle_view_standings(teams, fixtures):
         )
 
     print("=" * 70)
+
+def handle_view_champion(teams, fixtures):
+    """Display the tournament champion when all fixtures are completed."""
+
+    if not teams:
+        print("\nNo teams have been registered yet.")
+        return
+
+    if not fixtures:
+        print("\nFixtures have not been generated yet.")
+        return
+
+    unplayed_fixtures = [
+        fixture
+        for fixture in fixtures.values()
+        if fixture["status"] != "played"
+    ]
+
+    if unplayed_fixtures:
+        print("\nThe tournament is not yet complete.")
+        print(f"Unplayed fixtures remaining: {len(unplayed_fixtures)}")
+        return
+
+    standings = calculate_standings(teams, fixtures)
+
+    champion = standings[0]
+
+    print("\n" + "=" * 45)
+    print("             TOURNAMENT CHAMPION")
+    print("=" * 45)
+    print(f"Champion: {champion['name']}")
+    print(f"Points: {champion['Pts']}")
+    print(f"Goal Difference: {champion['GD']}")
+    print("=" * 45)
